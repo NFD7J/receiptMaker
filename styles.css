@@ -1,0 +1,387 @@
+/* ============================================================
+   Générateur de factures — feuille de style
+   Deux blocs : l'interface (écran) puis la facture (écran + papier).
+   ============================================================ */
+
+:root {
+  --encre: #1c2431;
+  --encre-douce: #5b6577;
+  --trait: #dde2ea;
+  --fond: #eef1f6;
+  --accent: #2f5fd0;
+  --accent-fonce: #24499f;
+  --alerte: #b4530f;
+  --alerte-fond: #fdf3e7;
+  --papier: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--encre);
+  background: var(--fond);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------------- Barre d'outils ---------------- */
+
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--papier);
+  border-bottom: 1px solid var(--trait);
+}
+
+.barre h1 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+
+.barre-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.btn {
+  font: inherit;
+  font-size: 0.87rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--trait);
+  background: var(--papier);
+  color: var(--encre);
+  cursor: pointer;
+}
+.btn:hover { background: var(--fond); }
+.btn-primaire {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primaire:hover { background: var(--accent-fonce); }
+
+/* ---------------- Mise en page à deux volets ---------------- */
+
+.ecran {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 24px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .ecran { grid-template-columns: 1fr; }
+}
+
+.volet-apercu { position: sticky; top: 76px; }
+
+/* ---------------- Formulaire ---------------- */
+
+fieldset {
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  background: var(--papier);
+  padding: 16px;
+  margin: 0 0 16px;
+}
+
+legend {
+  font-weight: 650;
+  font-size: 0.95rem;
+  padding: 0 6px;
+}
+
+label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+
+label em { font-weight: 400; }
+
+input, select, textarea {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--encre);
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--trait);
+  border-radius: 6px;
+  background: var(--papier);
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+textarea { resize: vertical; }
+
+label small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 0.76rem;
+  color: var(--encre-douce);
+}
+
+.requis { color: #c0392b; margin-left: 2px; }
+
+.grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .grille-2 { grid-template-columns: 1fr; } }
+
+.espace-haut { margin-top: 12px; }
+
+.aide {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: var(--encre-douce);
+}
+.aide-alerte {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--alerte-fond);
+  color: var(--alerte);
+}
+
+.ligne-case {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-weight: 400;
+  color: var(--encre);
+  font-size: 0.85rem;
+}
+.ligne-case input { width: auto; margin-top: 3px; flex: none; }
+
+/* ---------------- Lignes de facturation ---------------- */
+
+.ligne {
+  border: 1px solid var(--trait);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #fbfcfe;
+}
+
+.ligne-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--encre-douce);
+}
+
+.ligne-supprimer {
+  font: inherit;
+  font-size: 0.78rem;
+  border: 0;
+  background: none;
+  color: #c0392b;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.ligne-supprimer:hover { text-decoration: underline; }
+
+.ligne-champs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ligne-champs label { margin-bottom: 0; font-size: 0.76rem; }
+
+/* ---------------- Alertes de conformité ---------------- */
+
+.alertes {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: var(--alerte-fond);
+  border: 1px solid #f0d3ac;
+  color: var(--alerte);
+  font-size: 0.84rem;
+}
+.alertes strong { display: block; margin-bottom: 6px; }
+.alertes ul { margin: 0; padding-left: 18px; }
+.alertes li { margin-bottom: 3px; }
+
+/* ============================================================
+   LA FACTURE — rendu écran et papier
+   ============================================================ */
+
+.page {
+  background: var(--papier);
+  color: #000;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 16mm 15mm;
+  margin: 0 auto;
+  box-shadow: 0 2px 14px rgba(20, 30, 50, 0.13);
+  font-size: 10.5pt;
+  line-height: 1.45;
+}
+
+@media (max-width: 1300px) {
+  .page { width: 100%; min-height: 0; }
+}
+
+.f-entete {
+  display: flex;
+  justify-content: space-between;
+  gap: 20mm;
+  margin-bottom: 12mm;
+}
+
+.f-emetteur { max-width: 92mm; }
+.f-emetteur .f-nom { font-size: 13pt; font-weight: 700; margin-bottom: 2mm; }
+.f-emetteur .f-legal { font-size: 8.4pt; color: #333; margin-top: 2mm; }
+
+.f-titre { text-align: right; }
+.f-titre h2 {
+  margin: 0 0 2mm;
+  font-size: 20pt;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.f-titre .f-numero { font-size: 11pt; font-weight: 700; }
+.f-titre .f-dates { font-size: 9pt; margin-top: 3mm; }
+.f-titre .f-dates div { margin-bottom: 1mm; }
+
+.f-client {
+  margin-left: auto;
+  width: 85mm;
+  border: 1px solid #bbb;
+  padding: 4mm;
+  margin-bottom: 10mm;
+}
+.f-client h3 {
+  margin: 0 0 2mm;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #555;
+}
+.f-client .f-nom { font-weight: 700; }
+.f-client .f-detail { font-size: 8.5pt; margin-top: 1.5mm; }
+
+.f-objet { margin-bottom: 6mm; font-size: 10pt; }
+
+table.f-lignes {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 6mm;
+}
+table.f-lignes th {
+  background: #f0f2f6;
+  border-bottom: 1.5px solid #999;
+  padding: 2.5mm 2mm;
+  font-size: 8.4pt;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: right;
+}
+table.f-lignes th:first-child { text-align: left; }
+table.f-lignes td {
+  border-bottom: 1px solid #e0e0e0;
+  padding: 2.5mm 2mm;
+  text-align: right;
+  vertical-align: top;
+  font-size: 9.5pt;
+}
+table.f-lignes td:first-child { text-align: left; }
+.f-remise-ligne { font-size: 8pt; color: #666; }
+
+.f-bas { display: flex; justify-content: space-between; gap: 10mm; }
+
+.f-tva-detail { font-size: 8.5pt; }
+.f-tva-detail table { border-collapse: collapse; }
+.f-tva-detail th, .f-tva-detail td {
+  border: 1px solid #ccc;
+  padding: 1.5mm 3mm;
+  text-align: right;
+}
+.f-tva-detail th { background: #f6f7fa; font-size: 7.8pt; }
+
+.f-totaux { min-width: 72mm; margin-left: auto; }
+.f-totaux table { width: 100%; border-collapse: collapse; }
+.f-totaux td { padding: 1.8mm 2mm; text-align: right; }
+.f-totaux td:first-child { text-align: left; color: #444; }
+.f-totaux .f-ligne-forte td {
+  border-top: 1.5px solid #333;
+  font-weight: 700;
+  font-size: 11.5pt;
+  padding-top: 2.5mm;
+}
+.f-totaux .f-net td {
+  border-top: 1px solid #999;
+  font-weight: 700;
+}
+
+.f-mention-regime {
+  margin: 6mm 0;
+  padding: 3mm 4mm;
+  border-left: 3px solid #555;
+  background: #f7f8fa;
+  font-size: 9pt;
+  font-weight: 600;
+}
+
+.f-conditions {
+  margin-top: 8mm;
+  padding-top: 4mm;
+  border-top: 1px solid #ccc;
+  font-size: 8.2pt;
+  color: #333;
+}
+.f-conditions h4 {
+  margin: 0 0 2mm;
+  font-size: 8.4pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.f-conditions p { margin: 0 0 1.5mm; }
+
+.f-vide {
+  color: #999;
+  text-align: center;
+  padding: 30mm 0;
+  font-style: italic;
+}
+
+/* ---------------- Impression ---------------- */
+
+@media print {
+  @page { size: A4; margin: 0; }
+
+  body { background: #fff; font-size: 10.5pt; }
+
+  .barre,
+  .volet-form,
+  .alertes { display: none !important; }
+
+  .ecran { display: block; padding: 0; max-width: none; }
+  .volet-apercu { position: static; }
+
+  .page {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 14mm 13mm;
+    box-shadow: none;
+  }
+
+  /* Ne jamais couper un tableau ou un bloc de conditions en deux pages. */
+  table.f-lignes tr { page-break-inside: avoid; }
+  .f-bas, .f-conditions, .f-mention-regime { page-break-inside: avoid; }
+}

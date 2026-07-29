@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Générateur de factures</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="barre">
+  <h1>Générateur de factures</h1>
+  <div class="barre-actions">
+    <button type="button" id="btn-exemple" class="btn btn-discret">Remplir un exemple</button>
+    <button type="button" id="btn-exporter" class="btn btn-discret">Exporter (.json)</button>
+    <label class="btn btn-discret" for="fichier-import">Importer…</label>
+    <input type="file" id="fichier-import" accept="application/json" hidden />
+    <button type="button" id="btn-reinit" class="btn btn-discret">Réinitialiser</button>
+    <button type="button" id="btn-imprimer" class="btn btn-discret">Imprimer</button>
+    <button type="button" id="btn-pdf" class="btn btn-primaire">Télécharger le PDF</button>
+  </div>
+</header>
+
+<main class="ecran">
+
+  <!-- ================= FORMULAIRE ================= -->
+  <form class="volet-form" id="form" autocomplete="off">
+
+    <!-- ---------- Émetteur ---------- -->
+    <fieldset>
+      <legend>Votre entreprise (émetteur)</legend>
+      <p class="aide">
+        Ces informations sont mémorisées dans votre navigateur : vous ne les saisirez
+        qu'une fois. Elles ne quittent jamais votre ordinateur.
+      </p>
+
+      <div class="grille-2">
+        <label>Dénomination sociale ou nom<span class="requis">*</span>
+          <input name="em_nom" required placeholder="Ateliers Dupont" />
+        </label>
+        <label>Forme juridique
+          <select name="em_forme">
+            <option value="">— non précisée —</option>
+            <option>Entrepreneur individuel (EI)</option>
+            <option>Micro-entreprise</option>
+            <option>EURL</option>
+            <option>SARL</option>
+            <option>SAS</option>
+            <option>SASU</option>
+            <option>SA</option>
+            <option>SCI</option>
+            <option>SNC</option>
+            <option>Association loi 1901</option>
+            <option>Profession libérale</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="aide aide-alerte" id="aide-ei" hidden>
+        Depuis 2022, un entrepreneur individuel doit faire figurer la mention
+        <strong>« EI »</strong> ou <strong>« Entrepreneur individuel »</strong> juste
+        avant ou après son nom. Elle sera ajoutée automatiquement.
+      </p>
+
+      <div class="grille-2">
+        <label>Capital social (€)
+          <input name="em_capital" type="text" inputmode="decimal" placeholder="10 000" />
+          <small>Obligatoire pour les sociétés commerciales.</small>
+        </label>
+        <label>Numéro SIREN ou SIRET<span class="requis">*</span>
+          <input name="em_siret" required placeholder="123 456 789 00012" />
+        </label>
+      </div>
+
+      <label>Adresse du siège social<span class="requis">*</span>
+        <textarea name="em_adresse" rows="3" required placeholder="12 rue des Lilas&#10;49000 Angers"></textarea>
+      </label>
+
+      <label>Adresse de facturation <em>(si différente du siège)</em>
+        <textarea name="em_adresse_facturation" rows="2"></textarea>
+      </label>
+
+      <div class="grille-2">
+        <label>Immatriculation
+          <select name="em_registre_type">
+            <option value="">— aucune —</option>
+            <option value="RCS">RCS (commerçant)</option>
+            <option value="RM">RM — Répertoire des métiers (artisan)</option>
+            <option value="DISPENSE">Dispense d'immatriculation</option>
+          </select>
+        </label>
+        <label>Ville du greffe / département
+          <input name="em_registre_lieu" placeholder="Angers" />
+          <small>Ex. « RCS Angers 123 456 789 ».</small>
+        </label>
+      </div>
+
+      <div class="grille-2">
+        <label>N° de TVA intracommunautaire
+          <input name="em_tva" placeholder="FR 12 345678901" />
+          <small>Laissez vide si vous êtes en franchise en base.</small>
+        </label>
+        <label>Code APE / NAF
+          <input name="em_ape" placeholder="8559A" />
+        </label>
+      </div>
+
+      <div class="grille-2">
+        <label>Téléphone
+          <input name="em_tel" type="tel" />
+        </label>
+        <label>Email
+          <input name="em_email" type="email" />
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- ---------- Client ---------- -->
+    <fieldset>
+      <legend>Client (destinataire)</legend>
+
+      <div class="grille-2">
+        <label>Type de client
+          <select name="cl_type">
+            <option value="pro">Professionnel (B2B)</option>
+            <option value="particulier">Particulier (B2C)</option>
+          </select>
+        </label>
+        <label>Nom ou dénomination sociale<span class="requis">*</span>
+          <input name="cl_nom" required placeholder="Société Martin" />
+        </label>
+      </div>
+
+      <label>Adresse de facturation<span class="requis">*</span>
+        <textarea name="cl_adresse" rows="3" required></textarea>
+      </label>
+
+      <label>Adresse de livraison <em>(si différente)</em>
+        <textarea name="cl_adresse_livraison" rows="2"></textarea>
+      </label>
+
+      <div class="grille-2">
+        <label>N° SIRET du client
+          <input name="cl_siret" />
+        </label>
+        <label>N° de TVA intracommunautaire
+          <input name="cl_tva" />
+          <small>Obligatoire en autoliquidation et pour une livraison intracommunautaire.</small>
+        </label>
+      </div>
+
+      <label>N° de bon de commande
+        <input name="cl_bon_commande" />
+        <small>Obligatoire si le client vous en a communiqué un.</small>
+      </label>
+    </fieldset>
+
+    <!-- ---------- Facture ---------- -->
+    <fieldset>
+      <legend>Facture</legend>
+
+      <div class="grille-2">
+        <label>Numéro de facture<span class="requis">*</span>
+          <input name="fa_numero" required placeholder="2026-0001" />
+          <small>Séquence chronologique <strong>continue</strong>, sans trou ni doublon.</small>
+        </label>
+        <label>Date d'émission<span class="requis">*</span>
+          <input name="fa_date_emission" type="date" required />
+        </label>
+      </div>
+
+      <div class="grille-2">
+        <label>Date de la vente / fin de prestation<span class="requis">*</span>
+          <input name="fa_date_operation" type="date" required />
+        </label>
+        <label>Date d'échéance du règlement<span class="requis">*</span>
+          <input name="fa_date_echeance" type="date" required />
+        </label>
+      </div>
+
+      <label>Objet de la facture
+        <input name="fa_objet" placeholder="Prestation de formation — mars 2026" />
+      </label>
+    </fieldset>
+
+    <!-- ---------- Régime TVA ---------- -->
+    <fieldset>
+      <legend>Régime de TVA</legend>
+      <label>Situation applicable
+        <select name="fa_regime">
+          <option value="normal">TVA applicable (régime normal)</option>
+          <option value="franchise">Franchise en base — art. 293 B du CGI</option>
+          <option value="autoliquidation">Autoliquidation — art. 283-2 du CGI</option>
+          <option value="intracom">Livraison intracommunautaire exonérée — art. 262 ter I</option>
+          <option value="export">Exportation hors UE exonérée — art. 262 I</option>
+        </select>
+      </label>
+      <p class="aide" id="aide-regime"></p>
+    </fieldset>
+
+    <!-- ---------- Lignes ---------- -->
+    <fieldset>
+      <legend>Détail des prestations ou produits</legend>
+      <div id="lignes"></div>
+      <button type="button" id="btn-ajouter-ligne" class="btn btn-discret">+ Ajouter une ligne</button>
+
+      <div class="grille-2 espace-haut">
+        <label>Remise globale (%)
+          <input name="fa_remise_globale" type="text" inputmode="decimal" value="0" />
+        </label>
+        <label>Acompte déjà versé (€)
+          <input name="fa_acompte" type="text" inputmode="decimal" value="0" />
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- ---------- Paiement ---------- -->
+    <fieldset>
+      <legend>Conditions de règlement</legend>
+
+      <label>Moyen de paiement
+        <input name="pa_moyen" placeholder="Virement bancaire" />
+      </label>
+
+      <div class="grille-2">
+        <label>IBAN
+          <input name="pa_iban" placeholder="FR76 ..." />
+        </label>
+        <label>BIC
+          <input name="pa_bic" />
+        </label>
+      </div>
+
+      <label>Conditions d'escompte<span class="requis">*</span>
+        <input name="pa_escompte" value="Escompte pour paiement anticipé : néant." />
+        <small>Mention obligatoire, même lorsqu'aucun escompte n'est accordé.</small>
+      </label>
+
+      <label>Pénalités de retard<span class="requis">*</span>
+        <textarea name="pa_penalites" rows="2">Tout retard de paiement entraîne l'application de pénalités au taux de trois fois le taux d'intérêt légal en vigueur, exigibles sans rappel préalable.</textarea>
+        <small>Le taux ne peut être inférieur à 3 fois le taux d'intérêt légal.</small>
+      </label>
+
+      <label class="ligne-case">
+        <input type="checkbox" name="pa_indemnite" checked />
+        <span>Ajouter l'indemnité forfaitaire de recouvrement de 40 €
+          <small>Obligatoire entre professionnels (art. D441-5 du code de commerce). À décocher pour un particulier.</small>
+        </span>
+      </label>
+    </fieldset>
+
+    <!-- ---------- Mentions complémentaires ---------- -->
+    <fieldset>
+      <legend>Mentions complémentaires</legend>
+
+      <label class="ligne-case">
+        <input type="checkbox" name="me_association" />
+        <span>Membre d'une association agréée
+          <small>« Membre d'une association agréée, le règlement des honoraires par chèque est accepté. »</small>
+        </span>
+      </label>
+
+      <label>Assurance professionnelle
+        <textarea name="me_assurance" rows="2" placeholder="Assureur, n° de contrat, couverture géographique"></textarea>
+        <small>Obligatoire pour les artisans du bâtiment et les activités à assurance obligatoire.</small>
+      </label>
+
+      <label>Notes libres (affichées en bas de facture)
+        <textarea name="me_notes" rows="2"></textarea>
+      </label>
+    </fieldset>
+
+  </form>
+
+  <!-- ================= APERÇU ================= -->
+  <div class="volet-apercu">
+    <div id="alertes" class="alertes" hidden></div>
+    <div class="page" id="apercu"></div>
+  </div>
+
+</main>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+<script src="pdf.js"></script>
+</body>
+</html>
